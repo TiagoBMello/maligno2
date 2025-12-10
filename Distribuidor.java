@@ -6,8 +6,8 @@ public class Distribuidor
     // IPs dos Receptores
     private static final String[] IPS = {
         "127.0.0.1",     
-        "172.16.234.194", 
-        "172.16.235.54"   
+        "172.16.228.146", 
+        "172.16.228.145"   
     };
 
     private static final int PORTA = 12345;
