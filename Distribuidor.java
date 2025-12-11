@@ -6,14 +6,14 @@ public class Distribuidor
 {
     // IPs dos Receptores
     private static final String[] IPS = {
-        "127.0.0.1",       // sua máquina
-        "172.16.228.146",  // amigo 1
-        "172.16.228.145"   // amigo 2
+        "127.0.0.1",       // eu
+        "172.16.224.115",  // maizera
+        "172.16.227.57"   // viniciao
     };
 
     private static final int PORTA = 12345;
 
-    // ================= CANAL D <-> R (SOCKET TCP) =================
+    // ================= CANAL D <-> R =================
 
     static class Canal {
         final String ip;
