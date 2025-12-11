@@ -1,13 +1,14 @@
 import java.io.*;
 import java.net.*;
 import java.util.*;
+
 public class Distribuidor
 {
     // IPs dos Receptores
     private static final String[] IPS = {
-        "127.0.0.1",     
-        "172.16.228.146", 
-        "172.16.228.145"   
+        "127.0.0.1",       // sua máquina
+        "172.16.228.146",  // amigo 1
+        "172.16.228.145"   // amigo 2
     };
 
     private static final int PORTA = 12345;
@@ -108,7 +109,7 @@ public class Distribuidor
     }
 
     // ============ MERGE DE DOIS VETORES ORDENADOS ================
-
+    // Recebe dois vetores ordenados e Retorna um vetor único ordenado contendo todos os elementos de ambos
     private static byte[] mergeTwo(byte[] a, byte[] b)
     {
         byte[] r = new byte[a.length + b.length];
@@ -122,7 +123,8 @@ public class Distribuidor
         while (j < b.length) r[k++] = b[j++];
         return r;
     }
-
+    // MERGE FINAL
+    // Faz merge dois a dois até virar um vetor ordenado final.
     private static byte[] mergeAll(List<byte[]> partes)
     {
         if (partes.isEmpty()) return new byte[0];
@@ -142,7 +144,7 @@ public class Distribuidor
         System.out.print("Tamanho do vetor: ");
         int tamanho = Integer.parseInt(sc.nextLine().trim());
 
-        System.out.print("Quantos elementos do vetor ORDENADO deseja imprimir (0 = nenhum): ");
+        System.out.print("Quantos elementos do vetor ordenado deseja imprimir (0 = nenhum): ");
         int nPrint = Integer.parseInt(sc.nextLine().trim());
 
         System.out.println();
@@ -161,18 +163,25 @@ public class Distribuidor
         // cópia para ordenação sequencial local
         byte[] vetorSequencial = Arrays.copyOf(vetor, vetor.length);
 
-        // 2) CONECTA NOS RECEPTORES DEFINIDOS NO ARRAY IPS
+        // 2) CONEXÕES COM OS RECEPTOrES
+        System.out.println("=== CONEXOES COM R ===");
         List<Canal> canais = new ArrayList<>();
-        for (String ip: IPS)
+        int totalR = IPS.length;
+        for (int i=0;i<IPS.length;i++)
         {
+            String ip = IPS[i];
+            System.out.printf("[D] [%d/%d] ", i+1, totalR);
             Canal c = new Canal(ip, PORTA);
             try {
-                c.conectar();
+                c.conectar();          // já imprime Tentando / Conectado
                 canais.add(c);
             } catch (IOException e) {
-                System.out.println("[D] Falha ao conectar em " + ip + ":" + PORTA + " -> " + e.getClass().getSimpleName());
+                System.out.println("[D] Falha ao conectar em " + ip + ":" + PORTA +
+                                   " -> " + e.getClass().getSimpleName());
             }
         }
+        System.out.println();
+        System.out.printf("[D] Receptores ativos: %d de %d%n%n", canais.size(), totalR);
 
         if (canais.isEmpty()) {
             System.err.println("[D] Nao foi possivel conectar a nenhum Receptor.");
@@ -185,6 +194,7 @@ public class Distribuidor
 
         long t0Distribuido = System.currentTimeMillis();
 
+        // Cria threads: uma thread para cada Receptor que estiver conectado
         Thread[] ts = new Thread[canais.size()];
         for (int i=0;i<canais.size();i++)
         {
@@ -207,7 +217,7 @@ public class Distribuidor
             }, "D-Para-"+i);
             ts[i].start(); // PARALELISMO: uma thread por Receptor
         }
-
+        //join
         for (Thread t : ts)
             try { t.join(); } catch (InterruptedException ignored) {}
 
@@ -227,7 +237,9 @@ public class Distribuidor
 
         boolean iguais = Arrays.equals(vetorOrdenadoDistribuido, vetorSequencial);
 
-        System.out.printf("[D] Tempo distribuído (ordenar R + merge D): %.3f s%n",
+        System.out.println("=== RESUMO DA EXECUCAO ===");
+        System.out.printf("[D] Receptores ativos: %d de %d%n", canais.size(), totalR);
+        System.out.printf("[D] Tempo distribuido: %.3f s%n",
                 (t1Distribuido - t0Distribuido)/1000.0);
         System.out.printf("[D] Tempo sequencial: %.3f s%n",
                 (t1Seq - t0Seq)/1000.0);
@@ -236,7 +248,7 @@ public class Distribuidor
         // 6) IMPRIME PRIMEIROS N ELEMENTOS DO VETOR ORDENADO
         if (nPrint > 0) {
             int limite = Math.min(nPrint, vetorOrdenadoDistribuido.length);
-            System.out.print("[D] Vetor ORDENADO (primeiros "+limite+"): [");
+            System.out.print("[D] Vetor ordenado (primeiros "+limite+"): [");
             for (int i=0;i<limite;i++) {
                 System.out.print(vetorOrdenadoDistribuido[i]);
                 if (i < limite-1) System.out.print(", ");

@@ -5,7 +5,8 @@ import java.util.concurrent.*;
 
 public class Receptor
 {
-    // =============== MERGE SORT SEQUENCIAL (base) ================
+    // =============== MERGE SORT SEQUENCIAL ================
+    // Função principal de merge sort
     private static void mergeSort(byte[] v)
     {
         if (v.length <= 1) return;
@@ -13,6 +14,7 @@ public class Receptor
         mergeSortRec(v, 0, v.length - 1, aux);
     }
 
+    // Chamada recursiva: divide em duas metades
     private static void mergeSortRec(byte[] v, int ini, int fim, byte[] aux)
     {
         if (ini >= fim) return;
@@ -22,6 +24,7 @@ public class Receptor
         merge(v, ini, meio, fim, aux);
     }
 
+    // MERGE DENTRO DE UM MESMO VETOR
     private static void merge(byte[] v, int ini, int meio, int fim, byte[] aux)
     {
         for (int i = ini; i <= fim; i++)
@@ -144,7 +147,7 @@ public class Receptor
             {
                 Socket conexao = server.accept();
                 System.out.println("[R] Conexao de " + conexao.getInetAddress().getHostAddress());
-
+                // Essa thread será responsável por conversar com esse cliente
                 new Thread(() -> {
                     try (Socket s = conexao;
                          ObjectOutputStream out = new ObjectOutputStream(s.getOutputStream());
